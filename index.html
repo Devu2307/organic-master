@@ -76,7 +76,7 @@ function normalizeChemAnswer(value){return (value||'').toLowerCase()
 function hasAll(text,terms){return terms.every(term=>text.includes(term));}
 function evaluateDaily(id,answer){let a=normalizeChemAnswer(answer);if(!a)return {status:'incorrect',feedback:'No answer was entered.'};let accepted=false,possible=false,feedback='';
 switch(id){
-case 0: accepted=/fittig/.test(a)||hasAll(a,['sodium','dry ether']);feedback='Fittig coupling uses sodium in dry ether.';break;
+case 0: accepted=/fittig/.test(a)||hasAll(a,['sodium','dry ether']);if(!accepted&&(/sodium/.test(a)||/\b2\s*na\b/.test(a)||/\bna\b/.test(a)))return {status:'partial',marks:1,feedback:'Sodium is the correct coupling reagent (1/2). Include dry ether as the reaction medium for the Fittig reaction.'};feedback='Fittig coupling uses sodium in dry ether.';break;
 case 1: accepted=/reimer/.test(a)&&/tiemann/.test(a)||hasAll(a,['chcl3','naoh','heat'])||hasAll(a,['chloroform','naoh','heat']);feedback='Reimer–Tiemann: CHCl3 and aqueous NaOH, heat, followed by acidification.';break;
 case 2: accepted=/rosenmund/.test(a)||hasAll(a,['h2','pd'])&&(/ba\s*so4/.test(a)||/baso4/.test(a));if(!accepted&&(/pd/.test(a)||/palladium/.test(a))&&(/ba\s*so4/.test(a)||/baso4/.test(a)))return {status:'partial',marks:1,feedback:'Correct poisoned catalyst Pd/BaSO4 identified (1/2). Include H2 as the reducing agent for the complete Rosenmund reduction.'};feedback='Rosenmund reduction: H2 over poisoned Pd/BaSO4.';break;
 case 3: accepted=hasAll(a,['h2so4','443'])||hasAll(a,['h2so4','170'])||/dehydration/.test(a)&&/h2so4/.test(a);feedback='Dehydration of ethanol uses concentrated H2SO4 at 443 K (170 °C).';break;
