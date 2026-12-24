@@ -19,6 +19,40 @@ body.sidebar-collapsed .nav{transform:translateX(calc(-100% - 28px));opacity:0;p
 body.sidebar-collapsed .hero,body.sidebar-collapsed .view{margin-left:0}
 .hero,.view{transition:margin-left .24s ease}
 @media(max-width:760px){.wrap{padding:14px}#appContent{padding-top:58px}.nav{left:12px;top:68px;bottom:12px;width:min(270px,82vw);box-shadow:0 18px 50px rgba(20,45,38,.22)}.hero,.view{margin-left:0}.hero{padding:24px}body:not(.sidebar-collapsed):after{content:"";position:fixed;inset:0;background:rgba(20,35,32,.22);z-index:20;pointer-events:none}#sidebarToggle{left:14px;top:14px}}
+
+/* Organic Master dark theme */
+:root{color-scheme:dark;--navy:#0b1522;--teal:#42b8a5;--teal-soft:#183a3b;--paper:#0b1220;--ink:#e6edf3;--muted:#9aabba;--line:#2a3a4d;--accent:#d5ad68}
+body{background-color:#0b1220;background-image:radial-gradient(circle at 12% 8%,rgba(47,157,145,.16),transparent 30%),radial-gradient(circle at 88% 78%,rgba(213,166,90,.08),transparent 28%),linear-gradient(135deg,#0b1220 0%,#101d2b 52%,#111a27 100%);color:var(--ink)}
+body:before{opacity:.12;background-image:radial-gradient(#789394 .7px,transparent .7px)}
+.card,.stats .card{background:#142131;background-image:linear-gradient(145deg,#172638,#111e2c);border-color:#2a3b4e;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.nav{background:rgba(17,30,44,.94);border-color:#304355;box-shadow:0 14px 40px rgba(0,0,0,.32)}
+.nav:before{color:#8ba99f}
+.nav button{color:#c2d1d8}
+.nav button:hover{background:#203448}
+.nav button.active{background:linear-gradient(110deg,#197d75,#23998b);color:#fff}
+#sidebarToggle{background:rgba(20,34,49,.96);border-color:#35495d;color:#d7e5e8;box-shadow:0 5px 18px rgba(0,0,0,.28)}
+#sidebarToggle:hover{background:#203448}
+.hero{background:linear-gradient(120deg,#101f30,#173d46);box-shadow:0 18px 42px rgba(0,0,0,.3)}
+.hero p{color:#b9cccf}
+.nav button,.btn{background:#203144;color:#dce7ec;border-color:#304457}
+.nav button:hover,.btn:hover{background:#294158}
+.btn.primary,.nav button.active{background:#197d75;color:#fff;border-color:#258f83}
+.btn.primary:hover,.nav button.active:hover{background:#209487}
+.q{color:#e0ebef}
+.tag{color:#58c5b1}
+.muted,.reaction span{color:#9aabba}
+.reaction{border-color:#2a3a4d}
+.reaction b{color:#d9e8eb}
+input,select,.answer,textarea{background:#0e1a28;color:#e6edf3;border-color:#3a4d60}
+input::placeholder,textarea::placeholder,.answer::placeholder{color:#8295a6}
+input:focus,select:focus,.answer:focus,textarea:focus{outline:3px solid rgba(66,184,165,.2);border-color:#42b8a5}
+table th,table td{color:#dce7ec}
+#importantList .card{border-left-color:var(--accent)}
+/* Darken pale inline panels used for structures and feedback */
+#uStructures,[style*="background:#eef5f1"],[style*="background: #eef5f1"],[style*="background:#fcfefd"]{background:#1b3040!important;color:#e0ebef}
+[style*="background:linear-gradient(145deg,#fff"],[style*="background: linear-gradient(145deg,#fff"]{background:#172638!important}
+@media(max-width:760px){body:not(.sidebar-collapsed):after{background:rgba(0,0,0,.48)}}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2\'"></script></head><body><div class="wrap"><section class="card" id="accountCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="tag">STUDENT ACCOUNT</div><h3 style="margin:4px 0">Save your progress across devices</h3><p class="muted" id="authStatus" style="margin:0">Sign in or create your student account.</p></div><button type="button" class="btn" id="signOutBtn" style="display:none">Sign out</button></div><div id="authForm" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><input id="authUsername" type="text" placeholder="Username (shown on leaderboard)" maxlength="24" autocomplete="nickname" style="flex:1;min-width:190px"><input id="authEmail" type="email" placeholder="Email address" autocomplete="email" style="flex:1;min-width:190px"><div style="display:flex;flex:1;min-width:220px;position:relative"><input id="authPassword" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" style="width:100%;padding-right:46px"><button type="button" id="togglePassword" onclick="const p=document.getElementById(\'authPassword\');const show=p.type===\'password\';p.type=show?\'text\':\'password\';this.textContent=show?\'🙈\':\'👁\';this.setAttribute(\'aria-label\',show?\'Hide password\':\'Show password\')" aria-label="Show password" title="Show password" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);cursor:pointer;padding:7px;font-size:18px">👁</button></div><button type="button" class="btn primary" id="signInBtn">Log in</button><button type="button" class="btn" id="signUpBtn">Create account</button></div><div class="actions" id="authExtra" style="margin:8px 0 0"><button type="button" class="btn" id="resetPasswordBtn">Forgot password?</button></div><p id="authMessage" class="muted" style="margin:10px 0 0" role="status">Your progress remains local until you sign in.</p></section><div id="appContent"><button type="button" id="sidebarToggle" aria-expanded="true" aria-controls="mainNav" onclick="toggleSidebar()"><span aria-hidden="true">☰</span><span id="sidebarToggleText">Hide menu</span></button><header class="hero"><div class="tag" style="color:#8fe0cd">CBSE CLASS XII · 2027</div><h1>⌬ Organic Master</h1><p>Daily organic chemistry practice. Mixed conversions, reaction revision and progress tracking.</p><button class="btn primary" id="heroStart" onclick="start()">Start today's 10 questions →</button></header><nav class="nav" id="mainNav"><button class="active" data-v="home">Dashboard</button><button data-v="practice">Daily Practice</button><button data-v="unlimited">Unlimited Practice</button><button data-v="important">Important</button><button data-v="library">Reaction Library</button><button data-v="progress">Progress</button><button data-v="leaderboard">Leaderboard</button></nav>
 <section class="view active" id="home"><h2>Your study dashboard</h2><div class="stats"><div class="card"><small>Tests completed</small><h2 id="tests">0</h2></div><div class="card"><small>Average score</small><h2 id="avg">—</h2></div><div class="card"><small>Revision due</small><h2 id="due">6</h2></div></div><div class="card"><h3>Today's challenge</h3><p>10 mixed conversion questions · 20 marks · no chapter-wise grouping.</p><button class="btn primary" id="dashStart" onclick="start()">Start / resume practice</button></div><p class="muted">Your answers and progress are stored in this browser on this device.</p></section>
 <section class="view" id="practice"><h2>Daily Practice</h2><p class="muted">Write reagents and conditions. Submit to reveal the board-style solutions.</p><div id="qs"></div><button class="btn primary" id="submit" onclick="submit()">Submit answers</button></section>
