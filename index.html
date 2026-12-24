@@ -86,7 +86,7 @@ case 6: accepted=hasAll(a,['hno3','h2so4'])||/nitrating mixture/.test(a);feedbac
 case 7: accepted=/\bpcc\b/.test(a)||(/copper|\bcu\b/.test(a)&&/573/.test(a))||/controlled oxidation/.test(a);feedback='Ethanol to ethanal: controlled oxidation with PCC, or dehydrogenation over heated copper at 573 K.';break;
 case 8: accepted=(a.includes('znhg')&&a.includes('hcl'))||/clemmensen/.test(a)||(/nh2nh2/.test(a)&&/koh/.test(a))||(/hydrazine/.test(a)&&/koh/.test(a))||(/wolff/.test(a)&&/kishner/.test(a));feedback='Clemmensen reduction uses Zn(Hg)/concentrated HCl. Wolff–Kishner uses NH2NH2/KOH and heat. Zn-Hg + HCl is correct.';break;
 case 9: accepted=(/alcoholic koh/.test(a)||/ethanolic koh/.test(a)||/koh in ethanol/.test(a)||/koh in alcohol/.test(a))&&(/heat/.test(a)||/\bhot\b/.test(a));feedback='Elimination uses alcoholic KOH and heat. “Alc.” is accepted as an abbreviation for alcoholic.';break;
-case 10: accepted=(a.includes('k2cr2o7')||a.includes('kmno4'))&&(/acid/.test(a)||/h2so4/.test(a));feedback='Oxidation uses acidified K2Cr2O7 or acidified KMnO4.';break;
+case 10: accepted=(a.includes('k2cr2o7')||a.includes('kmno4'))&&(/acid/.test(a)||/h2so4/.test(a)||/h\s*\+/.test(a)||/h\+/.test(a));feedback='Oxidation uses acidified K2Cr2O7 or acidified KMnO4.';break;
 case 11: accepted=(a.includes('cucl')&&a.includes('hcl'))||/sandmeyer/.test(a)&&a.includes('cucl');feedback='Sandmeyer reaction: CuCl/HCl replaces the diazonium group with chlorine.';break;
 default: possible=true;feedback='This conversion does not yet have a complete rule set. Please compare with the board-style answer.';}
 if(accepted)return {status:'correct',feedback:'Accepted. '+feedback};
