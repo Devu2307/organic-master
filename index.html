@@ -67,7 +67,7 @@ const reactions=[
 ['Lucas test','Classifies alcohols by rate of formation of alkyl chloride','Conc. HCl + anhydrous ZnCl2; tertiary reacts fastest, primary slowest.','Alcohols, Phenols and Ethers'],
 ['Iodoform test','Detects CH3CO– or CH3CH(OH)– group (also ethanol)','I2 + NaOH; yellow precipitate of CHI3.','Alcohols, Phenols and Ethers']
 ];
-function renderLib(){let t=(document.getElementById('search').value||'').toLowerCase();document.getElementById('lib').innerHTML=reactions.filter(r=>r.join(' ').toLowerCase().includes(t)).map(r=>'<div class="reaction"><b>'+r[0]+'</b>'+r[1]+'<br><span>'+r[2]+'</span></div>').join('')}
+function renderLib(){let t=(document.getElementById('search').value||'').toLowerCase();document.getElementById('lib').innerHTML=reactions.filter(r=>r.join(' ').toLowerCase().includes(t)).map(r=>'<div class="reaction"><b>'+r[0]+'</b>'+r[1]+'<br><span>'+r[2]+'</span><br><small class="muted">'+(r[3]||'Organic Chemistry')+'</small></div>').join('')}
 function progress(){document.getElementById('history').innerHTML=S.history.map(x=>'<p>'+x.date+' — <b>'+x.score+'/20</b></p>').join('')||'No tests completed yet.'}
 function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=u;a.download='organic-master-progress.json';a.click();URL.revokeObjectURL(u)}
 dashboard();renderRev();renderLib();progress();
