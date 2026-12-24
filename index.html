@@ -51,7 +51,28 @@ const structures={
 "Hexanal":"CH₃(CH₂)₄CHO",
 "p-Fluorotoluene":"p-F–C₆H₄–CH₃",
 "p-Fluorobenzaldehyde":"p-F–C₆H₄–CHO",
-"Phenylethene":"C₆H₅–CH=CH₂"
+"Phenylethene":"C₆H₅–CH=CH₂",
+"1,6-Dichlorohexane":"Cl–(CH₂)₆–Cl",
+"Hexane-1,6-diamine":"H₂N–(CH₂)₆–NH₂",
+"Nitrobenzene":"C₆H₅–NO₂",
+"N,N-Dimethylaniline":"C₆H₅–N(CH₃)₂",
+"Sulphanilic acid":"p-H₂N–C₆H₄–SO₃H",
+"Benzoic acid":"C₆H₅–COOH",
+"2-Phenylethanamine":"C₆H₅–CH₂–CH₂–NH₂",
+"Benzamide":"C₆H₅–CONH₂",
+"Chloroethane":"CH₃CH₂Cl",
+"Propan-1-amine":"CH₃CH₂CH₂NH₂",
+"Ethanamine":"CH₃CH₂NH₂",
+"N-Ethylethanamide":"CH₃CONHCH₂CH₃",
+"Methanamine":"CH₃NH₂",
+"Propanic acid":"CH₃CH₂COOH",
+"Ethylamine":"CH₃CH₂NH₂",
+"Acetanilide":"C₆H₅NHCOCH₃",
+"p-Toluidine":"p-CH₃–C₆H₄–NH₂",
+"p-Toluic acid":"p-CH₃–C₆H₄–COOH",
+"Toluene":"C₆H₅–CH₃",
+"1,3,5-Trinitrobenzene":"1,3,5-(NO₂)₃–C₆H₃",
+"p-Nitrotoluene":"p-CH₃–C₆H₄–NO₂"
 };
 function structure(name){return structures[name]||'Structure not specified in the question bank';}
 const bank=[
@@ -156,7 +177,7 @@ return {status:'incorrect',feedback:'The required reagents/conditions were not r
 }
 function submit(){let s=S.sessions[day];if(!s||s.submitted)return;let marks=0;s.results={};s.ids.forEach(id=>{let q=bank[id],res=evaluateDaily(id,s.answers[id]||'');s.results[id]=res;if(res.status==='correct')marks+=2;else if(res.status==='partial')marks+=1;});s.submitted=true;s.score=marks;let historyEntry=S.history.find(x=>x.date===day);if(historyEntry)historyEntry.score=marks;else S.history.push({date:day,score:marks});save();renderQs();window.scrollTo({top:0,behavior:'smooth'});}
 
-const unlimitedChapterIds={mixed:unlimitedBank.map((_,i)=>i),halo:[0,9,12,13,14],alcohols:[1,3,15,16,17,18,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],carbonyl:[2,5,7,8,10,19,20,21,27,28,29,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73],amines:[4,11,22,23,24,25,26]};
+const unlimitedChapterIds={mixed:unlimitedBank.map((_,i)=>i),halo:[0,9,12,13,14],alcohols:[1,3,15,16,17,18,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],carbonyl:[2,5,7,8,10,19,20,21,27,28,29,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73],amines:[4,11,22,23,24,25,26,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117]};
 const unlimitedChapterNames={mixed:'Mixed',halo:'Haloalkanes and Haloarenes',alcohols:'Alcohols, Phenols and Ethers',carbonyl:'Aldehydes, Ketones and Carboxylic Acids',amines:'Amines'};
 let uChapter='mixed',uOrder=[],uIndex=0,uChecked=false,uStats=JSON.parse(localStorage.getItem(unlimitedKey)||'null')||{attempted:0,correct:0};
 function chooseUnlimitedChapter(chapter){if(!unlimitedChapterIds[chapter])return;uChapter=chapter;uOrder=shuffled([...unlimitedChapterIds[chapter]],Math.floor(Math.random()*2147483647));uIndex=0;uChecked=false;document.querySelectorAll('#uChapterChoices button').forEach(b=>{const active=b.dataset.chapter===chapter;b.classList.toggle('primary',active)});document.getElementById('uCount').textContent=unlimitedChapterNames[chapter]+' · READY';document.getElementById('uQuestion').textContent='Your '+unlimitedChapterNames[chapter]+' questions are ready.';document.getElementById('uStructureText').textContent='Choose Next question to begin.';document.getElementById('uAnswer').value='';document.getElementById('uAnswer').disabled=true;document.getElementById('uFeedback').innerHTML='';document.getElementById('uCheck').style.display='none';document.getElementById('uNext').style.display='inline-block';document.getElementById('uNext').textContent='Start questions →';}
@@ -225,7 +246,50 @@ const reactions=[
 {from:"Hexan-1-ol",to:"Hexanal",answer:"Controlled oxidation using PCC or dehydrogenation over heated copper at 573 K.",keys:["pcc","controlled oxidation","copper","573"]},
 {from:"p-Fluorotoluene",to:"p-Fluorobenzaldehyde",answer:"Etard oxidation using CrO2Cl2 in CS2/CCl4, followed by hydrolysis.",keys:["cro2cl2","chromyl chloride","etard"]},
 {from:"Phenylethene",to:"Benzoic acid",answer:"Hot alkaline KMnO4 oxidative cleavage, followed by acidification.",keys:["kmno4","oxidation","acidification"]},
-{from:"Propene",to:"Propanone",answer:"Hydrate propene to propan-2-ol, then oxidise with acidified K2Cr2O7 or KMnO4.",keys:["hydration","h2so4","h3po4","oxidation","k2cr2o7","kmno4"]}
+{from:"Propene",to:"Propanone",answer:"Hydrate propene to propan-2-ol, then oxidise with acidified K2Cr2O7 or KMnO4.",keys:["hydration","h2so4","h3po4","oxidation","k2cr2o7","kmno4"]},
+{from:"1,6-Dichlorohexane",to:"Hexane-1,6-diamine",answer:"Excess alcoholic NH3, heat under pressure; nucleophilic substitution at both ends.",keys:["excess nh3","alcoholic ammonia","ammonia","pressure"]},
+{from:"Aniline",to:"Benzyl alcohol",answer:"Diazotise aniline, replace diazonium by CN using CuCN; hydrolyse to benzoic acid, reduce with LiAlH4 to benzyl alcohol.",keys:["nano2","hcl","cucn","hydrolysis","lialh4"]},
+{from:"Aniline",to:"Fluorobenzene",answer:"NaNO2/HCl at 273–278 K, then HBF4 and heat (Balz–Schiemann reaction).",keys:["nano2","hcl","hbf4","balz","schiemann"]},
+{from:"Aniline",to:"Nitrobenzene",answer:"Diazotise aniline with NaNO2/HCl at 273–278 K; replace diazonium group by –NO2 using NaNO2/Cu2O.",keys:["nano2","hcl","cu2o","diazot"]},
+{from:"Aniline",to:"Iodobenzene",answer:"Diazotise with NaNO2/HCl at 273–278 K, then treat with KI.",keys:["nano2","hcl","ki","potassium iodide"]},
+{from:"Aniline",to:"Chlorobenzene",answer:"Diazotise with NaNO2/HCl at 273–278 K, then CuCl/HCl (Sandmeyer reaction).",keys:["nano2","hcl","cucl","sandmeyer"]},
+{from:"Aniline",to:"N-Phenylethanamide",answer:"Acetylation with ethanoyl chloride (CH3COCl) or acetic anhydride.",keys:["ch3cocl","ethanoyl chloride","acetic anhydride","acetylation"]},
+{from:"Aniline",to:"p-Nitroaniline",answer:"Protect –NH2 by acetylation to acetanilide; nitration with conc. HNO3/H2SO4; hydrolyse the acetyl group.",keys:["acetylation","acetanilide","hno3","h2so4","hydrolysis"]},
+{from:"Aniline",to:"1,3,5-Tribromobenzene",answer:"A multistep aromatic substitution route is required; avoid direct bromination, which gives 2,4,6-tribromoaniline. Verify the intended target before marking.",keys:["manual check","multistep"]},
+{from:"Aniline",to:"Benzene",answer:"Diazotisation using NaNO2/HCl at 273–278 K, followed by reduction of the diazonium salt with H3PO2.",keys:["nano2","hcl","h3po2","hypophosphorous"]},
+{from:"Aniline",to:"3,5-Dibromonitrobenzene",answer:"Protect/modify the amino group and use controlled electrophilic substitution; a multistep route is needed. Check the exact intended sequence before marking.",keys:["manual check","multistep"]},
+{from:"Aniline",to:"3,5-Dibromo-4-iodonitrobenzene",answer:"A multistep sequence of nitration, bromination and iodination with suitable directing-group control is required; manual verification recommended.",keys:["manual check","multistep"]},
+{from:"p-Nitroaniline",to:"1,2,3-Trinitrobenzene",answer:"A specialised multistep substitution sequence is required; this is not a straightforward NCERT conversion. Manual verification recommended.",keys:["manual check","multistep"]},
+{from:"p-Nitroaniline",to:"3,4,5-Tribromonitrobenzene",answer:"Use controlled bromination with suitable directing-group strategy; the target numbering/starting orientation should be checked. Manual verification recommended.",keys:["manual check","multistep"]},
+{from:"3-Nitroaniline",to:"1-Chloro-3-iodobenzene",answer:"Diazotise –NH2 with NaNO2/HCl at 273–278 K and replace with Cl using CuCl/HCl; introduce iodine by controlled iodination.",keys:["nano2","hcl","cucl","ki","iodination"]},
+{from:"Acetanilide",to:"p-Nitroaniline",answer:"Nitration with conc. HNO3/H2SO4 gives mainly p-nitroacetanilide; hydrolysis gives p-nitroaniline.",keys:["hno3","h2so4","nitration","hydrolysis"]},
+{from:"Amide",to:"Amine with same number of carbon atoms",answer:"Reduction using LiAlH4 in dry ether followed by hydrolysis.",keys:["lialh4","dry ether","reduction"]},
+{from:"Benzene diazonium chloride",to:"Benzene",answer:"H3PO2 (hypophosphorous acid) reduction.",keys:["h3po2","hypophosphorous"]},
+{from:"Benzene diazonium chloride",to:"Phenol",answer:"Warm with water (hydrolysis).",keys:["warm water","h2o","hydrolysis"]},
+{from:"Benzene diazonium chloride",to:"Nitrobenzene",answer:"NaNO2 in presence of Cu2O (replacement by –NO2).",keys:["nano2","cu2o"]},
+{from:"Benzene",to:"Aniline",answer:"Nitration using conc. HNO3/H2SO4 to nitrobenzene, followed by reduction with Sn/HCl or Fe/HCl and basification.",keys:["hno3","h2so4","sn","hcl","fe","reduction"]},
+{from:"Benzene",to:"N,N-Dimethylaniline",answer:"Nitration to nitrobenzene, reduction to aniline, then methylation using excess CH3I (or HCHO/HCOOH under suitable conditions).",keys:["hno3","h2so4","reduction","ch3i","methylation"]},
+{from:"Benzene",to:"m-Bromophenol",answer:"Nitration to nitrobenzene, bromination (meta direction) to m-bromonitrobenzene, reduction to m-bromoaniline, diazotisation and hydrolysis to m-bromophenol.",keys:["hno3","h2so4","br2","fe","sn","nano2","hcl","water","hydrolysis"]},
+{from:"Benzene",to:"p-Nitroaniline",answer:"Nitration to nitrobenzene, reduce to aniline, acetylate to acetanilide, nitrate (para major), then hydrolyse.",keys:["hno3","h2so4","sn","hcl","acetylation","acetanilide","hydrolysis"]},
+{from:"Benzene",to:"Sulphanilic acid",answer:"Nitrate benzene, reduce nitrobenzene to aniline, then heat aniline with concentrated H2SO4 (sulphonation/rearrangement) to sulphanilic acid.",keys:["hno3","h2so4","sn","hcl","sulphonation"]},
+{from:"Benzoic acid",to:"Aniline",answer:"Convert benzoic acid to benzamide (NH3, heat), then Br2/NaOH (Hofmann bromamide degradation).",keys:["nh3","benzamide","br2","naoh","hofmann"]},
+{from:"Benzyl chloride",to:"2-Phenylethanamine",answer:"KCN to form benzyl cyanide (phenylacetonitrile), then reduce with LiAlH4 or H2/Ni.",keys:["kcn","cyanide","lialh4","h2/ni","reduction"]},
+{from:"Benzamide",to:"Toluene",answer:"Hofmann degradation to aniline using Br2/NaOH; diazotise and reduce with H3PO2 to benzene; Friedel–Crafts methylation with CH3Cl/AlCl3.",keys:["br2","naoh","hofmann","h3po2","ch3cl","alcl3"]},
+{from:"Chloroethane",to:"Propan-1-amine",answer:"KCN to propanenitrile (one-carbon chain extension), then reduce with LiAlH4 or H2/Ni.",keys:["kcn","cyanide","lialh4","h2/ni"]},
+{from:"Ethanamine",to:"N-Ethylethanamide",answer:"Acetylation with ethanoyl chloride or acetic anhydride.",keys:["ch3cocl","ethanoyl chloride","acetic anhydride","acetylation"]},
+{from:"Ethanamine",to:"Methanamine",answer:"Hofmann degradation route: convert ethanamine to ethanamide via oxidation/carboxylation is not a direct standard route; use a suitable one-carbon-shortening sequence and verify expected syllabus method.",keys:["manual check","hofmann"]},
+{from:"Ethanoic acid",to:"Methanamine",answer:"Convert ethanoic acid to ethanamide using NH3/heat, then Br2/NaOH (Hofmann bromamide degradation) to methanamine.",keys:["nh3","br2","naoh","hofmann"]},
+{from:"Ethanoic acid",to:"Propanic acid",answer:"Convert to ethanoyl chloride, then use diazomethane homologation is not a standard school-level route; alternatively use a suitable chain-extension route. Manual verification recommended.",keys:["manual check","chain extension"]},
+{from:"Ethanoic acid",to:"Ethanamine",answer:"Convert to ethanamide using NH3/heat, then reduce with LiAlH4 (same carbon count).",keys:["nh3","lialh4","reduction"]},
+{from:"Methyl chloride",to:"Ethylamine",answer:"KCN to ethanenitrile (chain extension), then reduce with LiAlH4 or H2/Ni.",keys:["kcn","cyanide","lialh4","h2/ni"]},
+{from:"Nitrobenzene",to:"Acetanilide",answer:"Reduce nitrobenzene to aniline using Sn/HCl or Fe/HCl, then acetylate with acetic anhydride or CH3COCl.",keys:["sn","hcl","fe","reduction","acetic anhydride","ch3cocl"]},
+{from:"Nitrobenzene",to:"Benzoic acid",answer:"Reduce to aniline, diazotise, replace diazonium by CN using CuCN; hydrolyse benzonitrile to benzoic acid.",keys:["sn","hcl","nano2","cucn","hydrolysis"]},
+{from:"Nitrobenzene",to:"Aniline",answer:"Reduction using Sn/HCl or Fe/HCl, followed by NaOH.",keys:["sn","hcl","fe","naoh","reduction"]},
+{from:"p-Toluidine diazonium chloride",to:"p-Toluic acid",answer:"Replace diazonium group with CN using CuCN (Sandmeyer), then hydrolyse nitrile to carboxylic acid.",keys:["cucn","sandmeyer","hydrolysis"]},
+{from:"Toluene",to:"p-Toluidine",answer:"Nitration gives o-/p-nitrotoluene; separate p-isomer, then reduce –NO2 using Sn/HCl or Fe/HCl.",keys:["hno3","h2so4","nitration","sn","hcl","reduction"]},
+{from:"Toluene",to:"1,3,5-Trinitrobenzene",answer:"Oxidise side chain to benzoic acid, nitrate to 3,5-dinitrobenzoic acid, then replace –COOH by H and further nitration under suitable conditions; specialised multistep route, verify target.",keys:["kmno4","oxidation","hno3","h2so4","nitration"]},
+{from:"p-Nitrotoluene",to:"2-Bromobenzoic acid",answer:"Oxidise methyl side chain to –COOH, reduce –NO2 to –NH2, diazotise and replace with Br using CuBr/HBr; positional numbering must be checked.",keys:["kmno4","oxidation","sn","hcl","nano2","cubr","hbr"]},
+{from:"Propanoic acid",to:"Ethanoic acid",answer:"Hunsdiecker reaction: form silver propanoate, then Br2/CCl4 and heat to give bromoethane; hydrolyse to ethanol and oxidise to ethanoic acid.",keys:["silver salt","br2","ccl4","hunsdiecker","oxidation","kmno4"]}
 ];
 function renderLib(){let t=(document.getElementById('search').value||'').toLowerCase();document.getElementById('lib').innerHTML=reactions.filter(r=>r.join(' ').toLowerCase().includes(t)).map(r=>'<div class="reaction"><b>'+r[0]+'</b>'+r[1]+'<br><span>'+r[2]+'</span><br><small class="muted">'+(r[3]||'Organic Chemistry')+'</small></div>').join('')}
 function progress(){document.getElementById('history').innerHTML=S.history.map(x=>'<p>'+x.date+' — <b>'+x.score+'/20</b></p>').join('')||'No tests completed yet.'}
