@@ -93,7 +93,7 @@ if(accepted)return {status:'correct',feedback:'Accepted. '+feedback};
 if(possible||/alc|koh|hcl|h2so4|naoh|pcl|cu|acid|heat|znhg|zn-/.test(a))return {status:'review',feedback:'Your answer contains potentially relevant chemistry, but the checker cannot confidently assess it yet. It is not automatically marked wrong. Expected route: '+feedback};
 return {status:'incorrect',feedback:'The required reagents/conditions were not recognised. '+feedback};
 }
-function submit(){let s=S.sessions[day];if(!s||s.submitted)return;let marks=0;s.results={};s.ids.forEach(id=>{let q=bank[id],res=evaluateDaily(id,s.answers[id]||'');s.results[id]=res;if(res.status==='correct')marks+=2;});s.submitted=true;s.score=marks;S.history.push({date:day,score:marks});save();renderQs();window.scrollTo({top:0,behavior:'smooth'});}
+function submit(){let s=S.sessions[day];if(!s||s.submitted)return;let marks=0;s.results={};s.ids.forEach(id=>{let q=bank[id],res=evaluateDaily(id,s.answers[id]||'');s.results[id]=res;if(res.status==='correct')marks+=2;});s.submitted=true;s.score=marks;let historyEntry=S.history.find(x=>x.date===day);if(historyEntry)historyEntry.score=marks;else S.history.push({date:day,score:marks});save();renderQs();window.scrollTo({top:0,behavior:'smooth'});}
 
 let uOrder=[],uIndex=0,uChecked=false,uStats=JSON.parse(localStorage.getItem(unlimitedKey)||'null')||{attempted:0,correct:0};
 function updateUStats(){document.getElementById('uAttempted').textContent=uStats.attempted;document.getElementById('uCorrect').textContent=uStats.correct;document.getElementById('uAccuracy').textContent=uStats.attempted?Math.round(100*uStats.correct/uStats.attempted)+'%':'—';localStorage.setItem(unlimitedKey,JSON.stringify(uStats));scheduleCloudSync()}
