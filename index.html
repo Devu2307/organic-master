@@ -33,7 +33,40 @@ function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.togg
 document.querySelector('.nav').onclick=e=>{let b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)};
 function dashboard(){document.getElementById('tests').textContent=S.history.length;document.getElementById('avg').textContent=S.history.length?(S.history.reduce((a,x)=>a+x.score,0)/S.history.length).toFixed(1)+'/20':'—';document.getElementById('due').textContent=S.revision.length}
 function renderRev(){document.getElementById('rev').innerHTML=S.revision.map((r,i)=>'<div class="card"><b>'+r.from+' → '+r.to+'</b><p>'+r.answer+'</p><button class="btn" onclick="S.revision.splice('+i+',1);save()">Mark revised</button></div>').join('')||'<p>All caught up!</p>'}
-const reactions=[['Fittig reaction','Aryl halide → biaryl','Na, dry ether'],['Wurtz reaction','Alkyl halide → higher alkane','Na, dry ether'],['Wurtz–Fittig','Aryl + alkyl halides → alkyl arene','Na, dry ether'],['Sandmeyer','Diazonium salt → aryl Cl / Br / CN','CuCl / CuBr / CuCN'],['Gattermann','Diazonium salt → aryl Cl / Br','Cu powder, HX'],['Balz–Schiemann','Diazonium salt → aryl F','HBF4, heat'],['Reimer–Tiemann','Phenol → salicylaldehyde','CHCl3, aq. NaOH'],['Kolbe reaction','Phenol → salicylic acid','CO2, NaOH, pressure; acidification'],['Rosenmund','Acid chloride → aldehyde','H2, Pd/BaSO4'],['Stephen','Nitrile → aldehyde','SnCl2/HCl; hydrolysis'],['Clemmensen','Carbonyl → hydrocarbon','Zn(Hg), conc. HCl'],['Wolff–Kishner','Carbonyl → hydrocarbon','NH2NH2, KOH, heat'],['Aldol condensation','Carbonyl with alpha-H → beta-hydroxy carbonyl','Dilute NaOH'],['Cannizzaro','Aldehyde without alpha-H → alcohol + carboxylate','Conc. NaOH'],['Haloform','Methyl ketone → carboxylate + CHX3','X2, NaOH']];
+const reactions=[
+['Finkelstein reaction','Alkyl chloride / bromide → alkyl iodide','NaI in dry acetone.','Haloalkanes and Haloarenes'],
+['Swarts reaction','Alkyl chloride / bromide → alkyl fluoride','AgF, Hg2F2, CoF2 or SbF3.','Haloalkanes and Haloarenes'],
+['Wurtz reaction','Two alkyl halides → higher symmetrical alkane','Na in dry ether.','Haloalkanes and Haloarenes'],
+['Fittig reaction','Two aryl halides → biaryl','Na in dry ether.','Haloalkanes and Haloarenes'],
+['Wurtz–Fittig reaction','Aryl halide + alkyl halide → alkyl arene','Na in dry ether.','Haloalkanes and Haloarenes'],
+['Williamson ether synthesis','Sodium alkoxide + primary alkyl halide → ether','RONa + R′X → ROR′ + NaX; SN2 reaction.','Alcohols, Phenols and Ethers'],
+['Kolbe–Schmitt reaction (Kolbe’s reaction)','Phenol → salicylic acid (2-hydroxybenzoic acid)','Sodium phenoxide + CO2 under pressure; acidification.','Alcohols, Phenols and Ethers'],
+['Reimer–Tiemann reaction','Phenol → salicylaldehyde (o-hydroxybenzaldehyde)','CHCl3 + aq. NaOH, heat; then acidification.','Alcohols, Phenols and Ethers'],
+['Friedel–Crafts alkylation','Benzene / aromatic ring → alkylbenzene','RCl, anhydrous AlCl3.','Haloalkanes and Haloarenes'],
+['Friedel–Crafts acylation','Benzene / aromatic ring → acylbenzene','RCOCl, anhydrous AlCl3.','Haloalkanes and Haloarenes'],
+['Rosenmund reduction','Acid chloride → aldehyde','H2 over poisoned Pd/BaSO4 catalyst (often sulfur or quinoline).','Aldehydes, Ketones and Carboxylic Acids'],
+['Stephen reaction (Stephen reduction)','Nitrile → aldehyde','SnCl2/HCl, followed by hydrolysis.','Aldehydes, Ketones and Carboxylic Acids'],
+['Etard reaction','Toluene → benzaldehyde','CrO2Cl2 in CS2 or CCl4, followed by hydrolysis.','Aldehydes, Ketones and Carboxylic Acids'],
+['Gattermann–Koch reaction','Benzene / aromatic ring → aromatic aldehyde','CO + HCl, anhydrous AlCl3/CuCl.','Aldehydes, Ketones and Carboxylic Acids'],
+['Clemmensen reduction','Aldehyde / ketone carbonyl group → –CH2–','Zn(Hg), concentrated HCl.','Aldehydes, Ketones and Carboxylic Acids'],
+['Wolff–Kishner reduction','Aldehyde / ketone carbonyl group → –CH2–','NH2NH2, KOH, heat (usually ethylene glycol).','Aldehydes, Ketones and Carboxylic Acids'],
+['Aldol addition / condensation','Carbonyl compounds with α-H → β-hydroxy carbonyl; on heating → α,β-unsaturated carbonyl','Dilute NaOH/KOH; heating causes dehydration.','Aldehydes, Ketones and Carboxylic Acids'],
+['Cross aldol condensation','Two different aldehydes / ketones → crossed aldol products','Base such as dilute NaOH; product mixture possible unless one reactant has no α-H.','Aldehydes, Ketones and Carboxylic Acids'],
+['Cannizzaro reaction','Aldehyde without α-H → alcohol + carboxylate salt','Concentrated NaOH/KOH.','Aldehydes, Ketones and Carboxylic Acids'],
+['Haloform reaction','Methyl ketone (or suitable ethanol/ethanal) → haloform CHX3','X2 + NaOH; iodine gives yellow CHI3 (iodoform test).','Aldehydes, Ketones and Carboxylic Acids'],
+['Hell–Volhard–Zelinsky (HVZ) reaction','Carboxylic acid with α-H → α-halo carboxylic acid','Cl2 or Br2 in presence of red phosphorus; hydrolysis.','Aldehydes, Ketones and Carboxylic Acids'],
+['Gabriel phthalimide synthesis','Primary aliphatic amine from alkyl halide','Potassium phthalimide + primary alkyl halide; hydrolysis or hydrazinolysis. Not suitable for aryl halides.','Amines'],
+['Hoffmann bromamide degradation (Hofmann rearrangement)','Primary amide → primary amine with one carbon less','Br2 + aqueous NaOH/KOH.','Amines'],
+['Carbylamine reaction (isocyanide test)','Primary amine → isocyanide (foul-smelling)','CHCl3 + alcoholic KOH, heat; only primary amines respond.','Amines'],
+['Diazotisation','Primary aromatic amine → diazonium salt','NaNO2 + HCl, 273–278 K (0–5 °C).','Amines'],
+['Sandmeyer reaction','Aryl diazonium salt → aryl chloride / bromide / cyanide','CuCl, CuBr or CuCN respectively.','Amines'],
+['Gattermann reaction','Aryl diazonium salt → aryl chloride / bromide','HCl or HBr with copper powder.','Amines'],
+['Balz–Schiemann reaction','Aryl diazonium salt → aryl fluoride','HBF4 forms diazonium tetrafluoroborate; heating gives ArF.','Amines'],
+['Azo coupling reaction','Aryl diazonium salt + activated aromatic ring → azo compound','Couple with phenol in mildly alkaline medium or aniline in mildly acidic medium, cold.','Amines'],
+['Hinsberg test','Distinguishes 1°, 2° and 3° amines','Benzenesulphonyl chloride in aqueous KOH; compare solubility of products.','Amines'],
+['Lucas test','Classifies alcohols by rate of formation of alkyl chloride','Conc. HCl + anhydrous ZnCl2; tertiary reacts fastest, primary slowest.','Alcohols, Phenols and Ethers'],
+['Iodoform test','Detects CH3CO– or CH3CH(OH)– group (also ethanol)','I2 + NaOH; yellow precipitate of CHI3.','Alcohols, Phenols and Ethers']
+];
 function renderLib(){let t=(document.getElementById('search').value||'').toLowerCase();document.getElementById('lib').innerHTML=reactions.filter(r=>r.join(' ').toLowerCase().includes(t)).map(r=>'<div class="reaction"><b>'+r[0]+'</b>'+r[1]+'<br><span>'+r[2]+'</span></div>').join('')}
 function progress(){document.getElementById('history').innerHTML=S.history.map(x=>'<p>'+x.date+' — <b>'+x.score+'/20</b></p>').join('')||'No tests completed yet.'}
 function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=u;a.download='organic-master-progress.json';a.click();URL.revokeObjectURL(u)}
