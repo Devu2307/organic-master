@@ -24,7 +24,34 @@ const structures={
 "Picric acid":"2,4,6-(NO₂)₃–C₆H₂–OH",
 "2-Methylpropene":"CH₂=C(CH₃)₂",
 "Benzoquinone":"O=C₆H₄=O",
-"3-Bromophenol":"m-Br–C₆H₄–OH"
+"3-Bromophenol":"m-Br–C₆H₄–OH",
+"3-Nitrobromobenzene":"m-NO₂–C₆H₄–Br",
+"3-Nitrobenzoic acid":"m-NO₂–C₆H₄–COOH",
+"4-Methylacetophenone":"p-CH₃–C₆H₄–COCH₃",
+"Benzene-1,4-dicarboxylic acid":"HOOC–C₆H₄–COOH",
+"Butane-1,3-diol":"HOCH₂–CH₂–CH(OH)–CH₃",
+"Ethanoic acid":"CH₃–COOH",
+"2-Phenylbutan-2-ol":"C₆H₅–C(OH)(CH₃)–CH₂CH₃",
+"Allyl alcohol":"CH₂=CH–CH₂OH",
+"Propenal":"CH₂=CH–CHO",
+"Benzophenone":"C₆H₅–CO–C₆H₅",
+"m-Nitrobenzyl alcohol":"m-NO₂–C₆H₄–CH₂OH",
+"Phenylacetic acid":"C₆H₅–CH₂–COOH",
+"But-2-ene":"CH₃–CH=CH–CH₃",
+"Butan-1-ol":"CH₃(CH₂)₃OH",
+"Butanal":"CH₃CH₂CH₂CHO",
+"Butanoic acid":"CH₃CH₂CH₂COOH",
+"Cyclohexene":"C₆H₁₀ (ring)",
+"Hexane-1,6-dioic acid":"HOOC–(CH₂)₄–COOH",
+"3-Hydroxybutanal":"CH₃–CH(OH)–CH₂–CHO",
+"But-1-enal":"CH₂=CH–CH₂–CHO",
+"Ethanenitrile":"CH₃–C≡N",
+"Ethylbenzene":"C₆H₅–CH₂CH₃",
+"Hexan-1-ol":"CH₃(CH₂)₅OH",
+"Hexanal":"CH₃(CH₂)₄CHO",
+"p-Fluorotoluene":"p-F–C₆H₄–CH₃",
+"p-Fluorobenzaldehyde":"p-F–C₆H₄–CHO",
+"Phenylethene":"C₆H₅–CH=CH₂"
 };
 function structure(name){return structures[name]||'Structure not specified in the question bank';}
 const bank=[
@@ -72,7 +99,6 @@ const unlimitedBank=[
 {from:'Benzene',to:'Acetophenone',answer:'CH3COCl and anhydrous AlCl3 (Friedel–Crafts acylation).',keys:['ch3cocl','acetyl chloride','alcl3']},
 {from:'Toluene',to:'Benzaldehyde',answer:'CrO2Cl2 in CS2/CCl4 followed by hydrolysis (Etard reaction).',keys:['cro2cl2','chromyl chloride','etard']},
 {from:'Acetyl chloride',to:'Ethanal',answer:'H2 over poisoned Pd/BaSO4 (Rosenmund reduction).',keys:['pd','ba so4','baso4','rosenmund']}
-],
 {from:"Propanone",to:"tert-Butyl alcohol",answer:"CH3MgBr in dry ether, followed by hydrolysis (Grignard reaction).",keys:["ch3mgbr","methylmagnesium bromide","grignard"]},
 {from:"Phenol",to:"Aspirin",answer:"Kolbe–Schmitt reaction: NaOH, CO2 under pressure, acidification to salicylic acid; then acetylation with acetic anhydride.",keys:["co2","kolbe","salicylic acid","acetic anhydride","acetylation"]},
 {from:"Propan-2-ol",to:"2-Methylpropan-2-ol",answer:"Oxidise to propanone, then react with CH3MgBr in dry ether followed by hydrolysis.",keys:["oxidation","propanone","ch3mgbr","grignard"]},
@@ -130,7 +156,7 @@ return {status:'incorrect',feedback:'The required reagents/conditions were not r
 }
 function submit(){let s=S.sessions[day];if(!s||s.submitted)return;let marks=0;s.results={};s.ids.forEach(id=>{let q=bank[id],res=evaluateDaily(id,s.answers[id]||'');s.results[id]=res;if(res.status==='correct')marks+=2;else if(res.status==='partial')marks+=1;});s.submitted=true;s.score=marks;let historyEntry=S.history.find(x=>x.date===day);if(historyEntry)historyEntry.score=marks;else S.history.push({date:day,score:marks});save();renderQs();window.scrollTo({top:0,behavior:'smooth'});}
 
-const unlimitedChapterIds={mixed:unlimitedBank.map((_,i)=>i),halo:[0,9,12,13,14],alcohols:[1,3,15,16,17,18,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],carbonyl:[2,5,7,8,10,19,20,21,27,28,29],amines:[4,11,22,23,24,25,26]};
+const unlimitedChapterIds={mixed:unlimitedBank.map((_,i)=>i),halo:[0,9,12,13,14],alcohols:[1,3,15,16,17,18,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],carbonyl:[2,5,7,8,10,19,20,21,27,28,29,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74],amines:[4,11,22,23,24,25,26]};
 const unlimitedChapterNames={mixed:'Mixed',halo:'Haloalkanes and Haloarenes',alcohols:'Alcohols, Phenols and Ethers',carbonyl:'Aldehydes, Ketones and Carboxylic Acids',amines:'Amines'};
 let uChapter='mixed',uOrder=[],uIndex=0,uChecked=false,uStats=JSON.parse(localStorage.getItem(unlimitedKey)||'null')||{attempted:0,correct:0};
 function chooseUnlimitedChapter(chapter){if(!unlimitedChapterIds[chapter])return;uChapter=chapter;uOrder=shuffled([...unlimitedChapterIds[chapter]],Math.floor(Math.random()*2147483647));uIndex=0;uChecked=false;document.querySelectorAll('#uChapterChoices button').forEach(b=>{const active=b.dataset.chapter===chapter;b.classList.toggle('primary',active)});document.getElementById('uCount').textContent=unlimitedChapterNames[chapter]+' · READY';document.getElementById('uQuestion').textContent='Your '+unlimitedChapterNames[chapter]+' questions are ready.';document.getElementById('uStructureText').textContent='Choose Next question to begin.';document.getElementById('uAnswer').value='';document.getElementById('uAnswer').disabled=true;document.getElementById('uFeedback').innerHTML='';document.getElementById('uCheck').style.display='none';document.getElementById('uNext').style.display='inline-block';document.getElementById('uNext').textContent='Start questions →';}
@@ -174,7 +200,32 @@ const reactions=[
 ['Azo coupling reaction','Aryl diazonium salt + activated aromatic ring → azo compound','Couple with phenol in mildly alkaline medium or aniline in mildly acidic medium, cold.','Amines'],
 ['Hinsberg test','Distinguishes 1°, 2° and 3° amines','Benzenesulphonyl chloride in aqueous KOH; compare solubility of products.','Amines'],
 ['Lucas test','Classifies alcohols by rate of formation of alkyl chloride','Conc. HCl + anhydrous ZnCl2; tertiary reacts fastest, primary slowest.','Alcohols, Phenols and Ethers'],
-['Iodoform test','Detects CH3CO– or CH3CH(OH)– group (also ethanol)','I2 + NaOH; yellow precipitate of CHI3.','Alcohols, Phenols and Ethers']
+['Iodoform test','Detects CH3CO– or CH3CH(OH)– group (also ethanol)','I2 + NaOH; yellow precipitate of CHI3.','Alcohols, Phenols and Ethers'],
+{from:"3-Nitrobromobenzene",to:"3-Nitrobenzoic acid",answer:"Convert Ar–Br to Ar–CN using CuCN (Rosenmund–von Braun), then hydrolyse the nitrile under acidic or alkaline conditions to –COOH.",keys:["cucn","cu(cn)","cyanation","hydrolysis","nitrile"]},
+{from:"4-Methylacetophenone",to:"Benzene-1,4-dicarboxylic acid",answer:"Strong oxidation of both side chains using hot alkaline KMnO4, followed by acidification.",keys:["kmno4","potassium permanganate","oxidation","acidification"]},
+{from:"Ethanal",to:"Butane-1,3-diol",answer:"Aldol addition of ethanal using dilute NaOH at low temperature gives 3-hydroxybutanal; reduce the aldehyde group to –CH2OH using NaBH4 or H2/Ni.",keys:["dilute naoh","aldol","nabh4","h2/ni","reduction"]},
+{from:"Ethanoic acid",to:"Ethanal",answer:"Convert ethanoic acid to ethanoyl chloride using SOCl2, then Rosenmund reduction with H2 over poisoned Pd/BaSO4.",keys:["socl2","ethanoyl chloride","rosenmund","pd","baso4"]},
+{from:"Acetophenone",to:"2-Phenylbutan-2-ol",answer:"React with C2H5MgBr in dry ether, followed by hydrolysis (Grignard reaction).",keys:["c2h5mgbr","ethylmagnesium bromide","grignard"]},
+{from:"Acetophenone",to:"Benzoic acid",answer:"Haloform reaction with I2/NaOH gives sodium benzoate; acidification gives benzoic acid.",keys:["i2","iodine","naoh","haloform","acidification"]},
+{from:"Allyl alcohol",to:"Propenal",answer:"Controlled oxidation/dehydrogenation of allyl alcohol to the aldehyde, avoiding further oxidation.",keys:["controlled oxidation","dehydrogenation","copper","573","pcc"]},
+{from:"Benzaldehyde",to:"Benzophenone",answer:"Add phenylmagnesium bromide (C6H5MgBr) in dry ether, then hydrolyse to diphenylmethanol; oxidise the secondary alcohol to benzophenone.",keys:["c6h5mgbr","phenylmagnesium bromide","grignard","oxidation"]},
+{from:"Benzoic acid",to:"m-Nitrobenzyl alcohol",answer:"Nitrate benzoic acid with conc. HNO3/H2SO4 to m-nitrobenzoic acid; convert –COOH to –CH2OH by reduction with LiAlH4.",keys:["hno3","h2so4","nitration","lialh4","reduction"]},
+{from:"Benzyl alcohol",to:"Phenylacetic acid",answer:"Convert benzyl alcohol to benzyl halide, then to benzyl cyanide using alcoholic KCN; hydrolyse the nitrile to phenylacetic acid.",keys:["pcl5","socl2","kcn","cyanide","hydrolysis"]},
+{from:"But-2-ene",to:"Ethanal",answer:"Ozonolysis: O3 followed by reductive work-up (Zn/H2O or (CH3)2S).",keys:["ozone","o3","ozonolysis","zn/h2o","reductive"]},
+{from:"Butan-1-ol",to:"Butanoic acid",answer:"Oxidation with acidified K2Cr2O7 or KMnO4 under reflux.",keys:["k2cr2o7","kmno4","acidified","oxidation","reflux"]},
+{from:"Butanal",to:"Butanoic acid",answer:"Oxidation using acidified K2Cr2O7 or KMnO4.",keys:["k2cr2o7","kmno4","oxidation"]},
+{from:"Butan-2-one",to:"Butan-2-ol",answer:"Reduction using NaBH4 or LiAlH4, or H2/Ni.",keys:["nabh4","lialh4","h2/ni","reduction"]},
+{from:"Cyclohexene",to:"Hexane-1,6-dioic acid",answer:"Oxidative cleavage of the double bond using hot, concentrated KMnO4 followed by acidification.",keys:["hot kmno4","kmno4","oxidative cleavage","acidification"]},
+{from:"Ethanal",to:"3-Hydroxybutanal",answer:"Aldol addition: dilute NaOH at low temperature (avoid heating/dehydration).",keys:["dilute naoh","dil. naoh","aldol"]},
+{from:"Ethanal",to:"But-1-enal",answer:"Crossed aldol condensation with formaldehyde is not the standard route; for but-1-enal use an appropriate chain-extension route. Verify the intended starting material/product spelling before marking.",keys:["manual check","chain extension"]},
+{from:"Ethanenitrile",to:"Ethanol",answer:"Partial reduction of ethanenitrile to ethanal (e.g. DIBAL-H, controlled conditions), then reduction of ethanal to ethanol with NaBH4.",keys:["dibal","nitrile","nabh4","reduction"]},
+{from:"Ethanol",to:"Propanone",answer:"Oxidise ethanol to ethanoic acid; convert to calcium acetate and dry distil to propanone.",keys:["oxidation","ethanoic acid","calcium acetate","dry distillation"]},
+{from:"Ethylbenzene",to:"Benzene",answer:"Dealkylation by heating with excess hydrogen over a suitable catalyst (hydrodealkylation).",keys:["hydrogen","catalyst","hydrodealkylation"]},
+{from:"Ethylbenzene",to:"Benzoic acid",answer:"Strong side-chain oxidation with hot alkaline KMnO4, followed by acidification.",keys:["kmno4","oxidation","acidification"]},
+{from:"Hexan-1-ol",to:"Hexanal",answer:"Controlled oxidation using PCC or dehydrogenation over heated copper at 573 K.",keys:["pcc","controlled oxidation","copper","573"]},
+{from:"p-Fluorotoluene",to:"p-Fluorobenzaldehyde",answer:"Etard oxidation using CrO2Cl2 in CS2/CCl4, followed by hydrolysis.",keys:["cro2cl2","chromyl chloride","etard"]},
+{from:"Phenylethene",to:"Benzoic acid",answer:"Hot alkaline KMnO4 oxidative cleavage, followed by acidification.",keys:["kmno4","oxidation","acidification"]},
+{from:"Propene",to:"Propanone",answer:"Hydrate propene to propan-2-ol, then oxidise with acidified K2Cr2O7 or KMnO4.",keys:["hydration","h2so4","h3po4","oxidation","k2cr2o7","kmno4"]}
 ];
 function renderLib(){let t=(document.getElementById('search').value||'').toLowerCase();document.getElementById('lib').innerHTML=reactions.filter(r=>r.join(' ').toLowerCase().includes(t)).map(r=>'<div class="reaction"><b>'+r[0]+'</b>'+r[1]+'<br><span>'+r[2]+'</span><br><small class="muted">'+(r[3]||'Organic Chemistry')+'</small></div>').join('')}
 function progress(){document.getElementById('history').innerHTML=S.history.map(x=>'<p>'+x.date+' — <b>'+x.score+'/20</b></p>').join('')||'No tests completed yet.'}
