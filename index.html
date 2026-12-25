@@ -319,28 +319,74 @@ function renderQs(){let s=S.sessions[day];if(!s){document.getElementById('qs').i
 function saveAnswer(id,v){S.sessions[day].answers[id]=v;localStorage.setItem(stateKey,JSON.stringify(S))}
 function normalizeChemAnswer(value){return (value||'').toLowerCase()
 .replace(/[₀-₉]/g,ch=>String('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)))
-.replace(/\b(alc|alcoholic|ethanolic)\.?\s*k\s*oh\b/g,'alcoholic koh')
-.replace(/\b(aq|aqueous)\.?\s*k\s*oh\b/g,'aqueous koh')
-.replace(/\b(conc|concentrated)\.?\s*/g,'concentrated ')
-.replace(/\b(dil|dilute)\.?\s*/g,'dilute ')
-.replace(/\b(alc|alcoholic)\.?\s*/g,'alcoholic ')
-.replace(/\b(aq|aqueous)\.?\s*/g,'aqueous ')
-.replace(/\bna\b/g,'sodium').replace(/\bkoh\b/g,'koh')
-.replace(/zinc\s*[- ]?\s*mercury|zn\s*[-–]\s*hg|zn\s*\(\s*hg\s*\)/g,'znhg')
-.replace(/hydrochloric acid|hydrogen chloride/g,'hcl')
-.replace(/sulfuric acid|sulphuric acid/g,'h2so4')
-.replace(/nitric acid/g,'hno3').replace(/hydrobromic acid/g,'hbr').replace(/hydroiodic acid/g,'hi')
-.replace(/sodium hydroxide|caustic soda/g,'naoh').replace(/potassium hydroxide/g,'koh')
-.replace(/sodium nitrite/g,'nano2').replace(/thionyl chloride/g,'socl2')
-.replace(/phosphorus pentachloride/g,'pcl5').replace(/phosphorus trichloride/g,'pcl3')
-.replace(/barium sulphate|barium sulfate/g,'baso4').replace(/palladium/g,'pd')
-.replace(/hydrogen gas/g,'h2').replace(/\bhydrogen\b/g,'h2').replace(/carbon dioxide/g,'co2')
-.replace(/cu\s*cl/g,'cucl').replace(/cu\s*cn/g,'cucn')
-.replace(/[–—−]/g,'-')
-.replace(/\b(and|with|plus)\b|[+&/,;]/g,' ')
-.replace(/[().:]/g,' ').replace(/\s+/g,' ').trim();}
-function hasAll(text,terms){return terms.every(term=>text.includes(term));}
-function evaluateDaily(id,answer){const a=normalizeChemAnswer(answer);if(!a)return {status:'incorrect',feedback:'No answer was entered.'};const q=bank[id];if(!q)return {status:'review',feedback:'Answer key unavailable; please compare manually.'};const keys=(q[3]||'').split('|').map(x=>normalizeChemAnswer(x)).filter(Boolean);const compact=a.replace(/[^a-z0-9]/g,'');const has=(term)=>{const t=normalizeChemAnswer(term);if(!t)return false;const tc=t.replace(/[^a-z0-9]/g,'');if(tc.length<=3)return a.split(/[^a-z0-9]+/).some(token=>token===tc||( /^\\d+$/.test(tc)&&token.startsWith(tc)));return a.includes(t)||compact.includes(tc)};const hits=keys.filter(has);const answerText=q[2]||'';const routeWords=/(fittig|wurtz|sandmeyer|rosenmund|reimer|clemmensen|wolff|kishner|aldol|cannizzaro|williamson|kolbe|hofmann|schiemann|gattermann|etard|stephen|h.v.z|hvz|grignard|esterification|nitration|diazotisation|diazotization|dehydration|hydration|hydrolysis|oxidation|reduction|elimination|substitution)/i;const meaningful=hits.length>0||routeWords.test(a)||/(h2so4|hcl|hno3|naoh|koh|kmno4|k2cr2o7|pcl[235]|socl2|cucn|cucl|nano2|chcl3|zn(hg)|znhg|dry ether|peroxide|pcc|br2|h2|na|sodium)/i.test(a);if(keys.length&&hits.length>=2)return {status:'correct',feedback:'Accepted. Your answer contains the required reagent(s). Abbreviations and separators such as +, / and “and” are treated equivalently.'};if(keys.length&&hits.length===1){const singleIsComplete=keys.length===1||keys.some(k=>k.length>5&&has(k))||(id===7&&has('pcc'));if(singleIsComplete)return {status:'correct',feedback:'Accepted. The required reagent or named reaction is present.'};return {status:'partial',marks:1,feedback:'Correct key reagent identified (1/2). Include the remaining reagent(s) or conditions for full marks. Model answer: '+answerText};}if(meaningful)return {status:'partial',marks:1,feedback:'Your answer contains a relevant reagent, condition or reaction idea (1/2). Model answer: '+answerText};return {status:'incorrect',feedback:'The required reagent or reaction was not recognised. Model answer: '+answerText};}
+.replace(/°\s*c/g,' c').replace(/\b(alc|alcoholic|ethanolic)\.?\s*k\s*oh\b/g,' alcoholic koh ')
+.replace(/\b(aq|aqueous)\.?\s*k\s*oh\b/g,' aqueous koh ')
+.replace(/\b(conc|concentrated)\.?\s*/g,' concentrated ')
+.replace(/\b(dil|dilute)\.?\s*/g,' dilute ')
+.replace(/\b(alc|alcoholic)\.?\s*/g,' alcoholic ')
+.replace(/\b(aq|aqueous)\.?\s*/g,' aqueous ')
+.replace(/\b(sodium metal|metallic sodium)\b/g,' sodium ')
+.replace(/\bna\b/g,' sodium ').replace(/\bpotassium hydroxide\b/g,' koh ')
+.replace(/\bsodium hydroxide\b/g,' naoh ').replace(/\bsodium nitrite\b/g,' nano2 ')
+.replace(/\bthionyl chloride\b/g,' socl2 ').replace(/\bphosphorus pentachloride\b/g,' pcl5 ')
+.replace(/\bphosphorus trichloride\b/g,' pcl3 ').replace(/\bhydrochloric acid\b|\bhydrogen chloride\b/g,' hcl ')
+.replace(/\bsulfuric acid\b|\bsulphuric acid\b/g,' h2so4 ').replace(/\bnitric acid\b/g,' hno3 ')
+.replace(/\bhydrobromic acid\b/g,' hbr ').replace(/\bhydroiodic acid\b/g,' hi ')
+.replace(/\bbarium sulphate\b|\bbarium sulfate\b/g,' baso4 ').replace(/\bpalladium\b/g,' pd ')
+.replace(/\bhydrogen gas\b/g,' h2 ').replace(/\bcarbon dioxide\b/g,' co2 ')
+.replace(/\bcopper\s*\(\s*i\s*\)\s*chloride\b/g,' cucl ').replace(/\bcopper\s*\(\s*i\s*\)\s*cyanide\b/g,' cucn ')
+.replace(/\bcopper\s*chloride\b/g,' cucl ').replace(/\bcopper\s*cyanide\b/g,' cucn ')
+.replace(/zinc\s*[- ]?\s*mercury|zn\s*[-–]\s*hg|zn\s*\(\s*hg\s*\)/g,' znhg ')
+.replace(/palladium\s*[-/]?\s*barium\s*sulfate/g,' pd baso4 ')
+.replace(/[–—−]/g,'-').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();}
+function evaluateDaily(id,answer){
+ const a=normalizeChemAnswer(answer);if(!a)return {status:'incorrect',feedback:'No answer was entered.'};
+ const q=bank[id];if(!q)return {status:'review',feedback:'Answer key unavailable; please compare manually.'};
+ const has=(...terms)=>terms.some(t=>{const n=normalizeChemAnswer(t);return n&&(' '+a+' ').includes(' '+n+' ');});
+ const hasAll=(...terms)=>terms.every(t=>has(t));
+ const answerText=q[2]||'';
+ const full=[
+  ()=>has('fittig')&&has('sodium')&&has('dry ether') || hasAll('sodium','dry ether'),
+  ()=>has('reimer tiemann')&&has('chcl3')&&has('naoh') || hasAll('chloroform','naoh'),
+  ()=>has('rosenmund')&&has('h2')&&has('pd')&&has('baso4') || hasAll('h2','pd','baso4'),
+  ()=>has('dehydration')&&has('concentrated h2so4')&&has('443 k') || hasAll('concentrated h2so4','443 k') || hasAll('concentrated h2so4','170 c'),
+  ()=>has('sandmeyer')&&has('cucn') || hasAll('nano2','hcl','cucn'),
+  ()=>has('socl2')||has('pcl5')||has('pcl3'),
+  ()=>hasAll('hno3','h2so4')||has('nitrating mixture'),
+  ()=>has('pcc') || hasAll('copper','573 k') || hasAll('cu','573 k') || has('dehydrogenation')&&has('copper'),
+  ()=>has('clemmensen')&&has('znhg')&&has('hcl') || hasAll('znhg','hcl') || has('wolff kishner')&&has('nh2nh2')&&has('koh') || hasAll('nh2nh2','koh'),
+  ()=>has('alcoholic koh') || has('alc koh') || hasAll('koh','alcoholic'),
+  ()=>hasAll('kmno4','acidified') || hasAll('k2cr2o7','acidified') || hasAll('kmno4','h+') || hasAll('k2cr2o7','h+'),
+  ()=>has('sandmeyer')&&has('cucl')&&has('hcl') || hasAll('cucl','hcl')
+ ];
+ const partial=[
+  ()=>has('sodium')||has('dry ether')||has('fittig'),
+  ()=>has('chloroform')||has('chcl3')||has('naoh')||has('reimer'),
+  ()=>has('h2')||has('pd')||has('baso4')||has('rosenmund'),
+  ()=>has('h2so4')||has('443 k')||has('170 c')||has('dehydration'),
+  ()=>has('nano2')||has('hcl')||has('cucn')||has('sandmeyer'),
+  ()=>has('socl2')||has('pcl5')||has('pcl3'),
+  ()=>has('hno3')||has('h2so4')||has('nitration'),
+  ()=>has('pcc')||has('copper')||has('cu')||has('573 k')||has('oxidation'),
+  ()=>has('znhg')||has('hcl')||has('clemmensen')||has('nh2nh2')||has('koh')||has('wolff kishner'),
+  ()=>has('koh')||has('alcoholic')||has('elimination'),
+  ()=>has('kmno4')||has('k2cr2o7')||has('oxidation')||has('acidified'),
+  ()=>has('cucl')||has('hcl')||has('sandmeyer')
+ ];
+ if(full[id]&&full[id]())return {status:'correct',feedback:'Accepted. Reagent abbreviations, full names, and separators (+, /, and, with) are treated equivalently when the required chemistry is present.'};
+ if(partial[id]&&partial[id]())return {status:'partial',marks:1,feedback:'Your reaction/reagent is relevant, but one or more essential reagents or conditions are missing (1/2). Model answer: '+answerText};
+ return {status:'incorrect',feedback:'The required reaction or reagent was not identified. Model answer: '+answerText};
+}
+function testDailyChecker(){
+ const cases=[
+  [0,'Na / dry ether',true],[0,'sodium + dry ether',true],[1,'CHCl3 + aq. NaOH',true],
+  [2,'H2 / Pd-BaSO4',true],[3,'conc. H2SO4, 443K',true],[4,'NaNO2/HCl then CuCN',true],
+  [5,'SOCl2',true],[6,'HNO3 + H2SO4',true],[7,'PCC',true],[8,'Zn(Hg) + HCl',true],
+  [9,'alc. KOH',true],[10,'acidified KMnO4',true],[11,'CuCl + HCl',true],
+  [10,'KMnO4',false],[11,'CuCl',false]
+ ];
+ return cases.every(([id,ans,expected])=>(evaluateDaily(id,ans).status==='correct')===expected);
+}
 function submit(){let s=S.sessions[day];if(!s||s.submitted)return;let marks=0;s.results={};s.ids.forEach(id=>{let q=bank[id],res=evaluateDaily(id,s.answers[id]||'');s.results[id]=res;if(res.status==='correct')marks+=2;else if(res.status==='partial')marks+=1;});s.submitted=true;s.score=marks;let historyEntry=S.history.find(x=>x.date===day);if(historyEntry)historyEntry.score=marks;else S.history.push({date:day,score:marks});save();if(currentUser)syncLeaderboardScore();renderQs();window.scrollTo({top:0,behavior:'smooth'});}
 
 const unlimitedChapterIds={mixed:unlimitedBank.map((_,i)=>i),halo:[0,9,12,13,14,...Array.from({length:17},(_,i)=>50+i)],alcohols:[1,3,7,15,16,17,18,21,30,31,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49],carbonyl:[2,5,8,10,19,20,27,28,29,41,...Array.from({length:24},(_,i)=>67+i)],amines:[4,11,22,23,24,25,26,...Array.from({length:43},(_,i)=>91+i)]};
