@@ -3,7 +3,7 @@
 // Required KV binding: USAGE_KV (namespace binding name exactly as shown)
 // Deploy only after configuring secrets and the KV namespace in Cloudflare.
 
-const MODEL = "gpt-6-luna";
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_ANSWER_CHARS = 3000;
 const MAX_DAILY_PER_USER = 60;
 const MONTHLY_SOFT_CAP_USD = 5.40; // Approx. ₹500; set OpenAI project hard spend limit separately.
@@ -54,10 +54,8 @@ async function authenticate(request, env) {
 }
 
 function estimateUsd(usage) {
-  // GPT-6 Luna standard rates: $0.10 / 1M input tokens, $0.50 / 1M output tokens.
-  const input = Number(usage?.prompt_tokens || usage?.input_tokens || 0);
-  const output = Number(usage?.completion_tokens || usage?.output_tokens || 0);
-  return input * 0.10 / 1_000_000 + output * 0.50 / 1_000_000;
+  // Workers AI usage is metered in Neurons; do not infer USD spend from token counts.
+  return 0;
 }
 
 async function reserveUsage(env, userId) {
@@ -84,7 +82,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);
     if (!headers["Access-Control-Allow-Origin"]) return reply({ error: "Origin not allowed." }, 403);
-    if (!env.OPENAI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.USAGE_KV) {
+    if (!env.AI || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.USAGE_KV) {
       return reply({ error: "The AI evaluator is not configured yet." }, 503);
     }
 
@@ -121,44 +119,29 @@ Return concise, constructive feedback and a correct board-style route. Never inv
     };
 
     try {
-      const response = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: MODEL,
-          temperature: 0.1,
-          max_tokens: 450,
-          response_format: {
-            type: "json_schema",
-            json_schema: { name: "organic_master_marking", strict: true, schema: OUTPUT_SCHEMA }
-          },
-          messages: [
-            { role: "system", content: system },
-            { role: "user", content: JSON.stringify(userPrompt) }
-          ]
-        })
+      const data = await env.AI.run(MODEL, {
+        messages: [
+          { role: "system", content: system + "\nReturn ONLY a valid JSON object with keys score, status, feedback, model_answer, accepted_method. score must be 0, 1, or 2; status must be correct, partial, incorrect, or review; accepted_method must be true or false." },
+          { role: "user", content: JSON.stringify(userPrompt) }
+        ],
+        max_tokens: 450,
+        temperature: 0.1
       });
-      if (!response.ok) {
-        const errText = await response.text();
-        return reply({ error: "The AI service could not check this answer. Please try again later.", detail: response.status === 429 ? "provider_rate_limit" : "provider_error" }, 502);
-      }
-      const data = await response.json();
-      const raw = data.choices?.[0]?.message?.content;
+      const raw = data.response || data.choices?.[0]?.message?.content;
       if (!raw) return reply({ error: "The AI returned an empty evaluation. Please retry." }, 502);
       let result;
       try { result = JSON.parse(raw); } catch { return reply({ error: "The AI response could not be read. Please retry." }, 502); }
       if (![0, 1, 2].includes(result.score) || !["correct", "partial", "incorrect", "review"].includes(result.status)) {
         return reply({ error: "The AI returned an invalid marking result. Please retry." }, 502);
       }
-      const usageCost = estimateUsd(data.usage);
-      await recordSpend(env, reservation.monthKey, usageCost);
+      const usageCost = 0;
       return reply({
         score: result.score,
         status: result.status,
         feedback: String(result.feedback || "").slice(0, 1200),
         model_answer: String(result.model_answer || q.answer).slice(0, 1800),
         accepted_method: !!result.accepted_method,
-        usage: { input_tokens: data.usage?.prompt_tokens || 0, output_tokens: data.usage?.completion_tokens || 0, estimated_usd: usageCost }
+        usage: { billing: "Cloudflare Workers AI usage is metered by Neurons; check your Cloudflare dashboard." }
       }, 200);
     } catch {
       return reply({ error: "A network error occurred while checking your answer. Please try again." }, 502);
