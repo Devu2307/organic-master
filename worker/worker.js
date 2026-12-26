@@ -123,15 +123,8 @@ Return concise, constructive feedback and a correct board-style route. Never inv
           { role: "user", content: JSON.stringify(userPrompt) }
         ],
         chat_template_kwargs: { enable_thinking: false },
-        response_format: {
-          type: "json_schema",
-          json_schema: {
-            name: "chemistry_evaluation",
-            strict: true,
-            schema: OUTPUT_SCHEMA
-          }
-        },
-        max_completion_tokens: 650,
+        response_format: { type: "json_object" },
+        max_completion_tokens: 900,
         temperature: 0.1
       });
 
@@ -162,7 +155,7 @@ Return concise, constructive feedback and a correct board-style route. Never inv
         result = data;
       } else {
         if (!raw.trim()) return reply({ error: "The AI model returned no readable text. Please retry; if it repeats, contact support." }, 502);
-        raw = raw.trim().replace(/^\x60\x60\x60(?:json)?\\s*/i, "").replace(/\\s*\x60\x60\x60$/, "");
+        raw = raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "");
         const firstBrace = raw.indexOf("{"), lastBrace = raw.lastIndexOf("}");
         if (firstBrace >= 0 && lastBrace > firstBrace) raw = raw.slice(firstBrace, lastBrace + 1);
         try { result = JSON.parse(raw); } catch { return reply({ error: "The AI response was not valid JSON. Please retry." }, 502); }
