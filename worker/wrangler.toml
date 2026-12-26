@@ -7,7 +7,9 @@ binding = "USAGE_KV"
 id = "2531f17b94d84900aebed5b40d67ab6f"
 
 [vars]
-ALLOWED_ORIGIN = "https://devu2307.github.io"
+ALLOWED_ORIGIN = "https://devu2307.github.io,https://organicmaster.in,https://www.organicmaster.in"
+SUPABASE_URL = "https://afenwdepukiifxxbtpxm.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_P4bDB5689H8oXtkVFLaMbA_gibEiIua"
 
 [ai]
 binding = "AI"
