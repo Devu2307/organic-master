@@ -123,7 +123,15 @@ Return concise, constructive feedback and a correct board-style route. Never inv
           { role: "user", content: JSON.stringify(userPrompt) }
         ],
         chat_template_kwargs: { enable_thinking: false },
-        max_tokens: 650,
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            name: "chemistry_evaluation",
+            strict: true,
+            schema: OUTPUT_SCHEMA
+          }
+        },
+        max_completion_tokens: 650,
         temperature: 0.1
       });
 
