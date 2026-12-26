@@ -22,10 +22,10 @@ const OUTPUT_SCHEMA = {
   required: ["score", "status", "feedback", "model_answer", "accepted_method"]
 };
 
-function json(data, status = 200) {
+function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders }
   });
 }
 
@@ -80,28 +80,29 @@ async function recordSpend(env, monthKey, usd) {
 export default {
   async fetch(request, env) {
     const headers = cors(request, env);
+    const reply = (data, status = 200) => json(data, status, headers);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
-    if (!headers["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed." }, 403);
+    if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);
+    if (!headers["Access-Control-Allow-Origin"]) return reply({ error: "Origin not allowed." }, 403);
     if (!env.OPENAI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.USAGE_KV) {
-      return json({ error: "The AI evaluator is not configured yet." }, 503);
+      return reply({ error: "The AI evaluator is not configured yet." }, 503);
     }
 
     let body;
-    try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
+    try { body = await request.json(); } catch { return reply({ error: "Invalid JSON." }, 400); }
     const qid = Number(body?.questionId);
     const answer = typeof body?.answer === "string" ? body.answer.trim() : "";
-    if (!Number.isInteger(qid) || qid < 0 || qid >= BANK.length) return json({ error: "Unknown question." }, 400);
-    if (!answer || answer.length > MAX_ANSWER_CHARS) return json({ error: "Enter an answer of up to 3,000 characters." }, 400);
+    if (!Number.isInteger(qid) || qid < 0 || qid >= BANK.length) return reply({ error: "Unknown question." }, 400);
+    if (!answer || answer.length > MAX_ANSWER_CHARS) return reply({ error: "Enter an answer of up to 3,000 characters." }, 400);
 
     const user = await authenticate(request, env);
-    if (!user) return json({ error: "Please sign in again to use AI checking." }, 401);
+    if (!user) return reply({ error: "Please sign in again to use AI checking." }, 401);
     const reservation = await reserveUsage(env, user.id);
     if (!reservation.ok) {
       const message = reservation.reason === "daily_limit"
         ? "You've reached today's fair-use limit. Please try again tomorrow."
         : "Organic Master's monthly AI budget has been reached. AI checking will resume next month.";
-      return json({ error: message, code: reservation.reason }, 429);
+      return reply({ error: message, code: reservation.reason }, 429);
     }
 
     const q = BANK[qid];
@@ -139,19 +140,19 @@ Return concise, constructive feedback and a correct board-style route. Never inv
       });
       if (!response.ok) {
         const errText = await response.text();
-        return json({ error: "The AI service could not check this answer. Please try again later.", detail: response.status === 429 ? "provider_rate_limit" : "provider_error" }, 502);
+        return reply({ error: "The AI service could not check this answer. Please try again later.", detail: response.status === 429 ? "provider_rate_limit" : "provider_error" }, 502);
       }
       const data = await response.json();
       const raw = data.choices?.[0]?.message?.content;
-      if (!raw) return json({ error: "The AI returned an empty evaluation. Please retry." }, 502);
+      if (!raw) return reply({ error: "The AI returned an empty evaluation. Please retry." }, 502);
       let result;
-      try { result = JSON.parse(raw); } catch { return json({ error: "The AI response could not be read. Please retry." }, 502); }
+      try { result = JSON.parse(raw); } catch { return reply({ error: "The AI response could not be read. Please retry." }, 502); }
       if (![0, 1, 2].includes(result.score) || !["correct", "partial", "incorrect", "review"].includes(result.status)) {
-        return json({ error: "The AI returned an invalid marking result. Please retry." }, 502);
+        return reply({ error: "The AI returned an invalid marking result. Please retry." }, 502);
       }
       const usageCost = estimateUsd(data.usage);
       await recordSpend(env, reservation.monthKey, usageCost);
-      return json({
+      return reply({
         score: result.score,
         status: result.status,
         feedback: String(result.feedback || "").slice(0, 1200),
@@ -160,7 +161,7 @@ Return concise, constructive feedback and a correct board-style route. Never inv
         usage: { input_tokens: data.usage?.prompt_tokens || 0, output_tokens: data.usage?.completion_tokens || 0, estimated_usd: usageCost }
       }, 200);
     } catch {
-      return json({ error: "A network error occurred while checking your answer. Please try again." }, 502);
+      return reply({ error: "A network error occurred while checking your answer. Please try again." }, 502);
     }
   }
 };
