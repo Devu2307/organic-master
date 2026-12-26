@@ -4,7 +4,7 @@ compatibility_date = "2026-12-26"
 
 [[kv_namespaces]]
 binding = "USAGE_KV"
-id = "2531f17b94d84900aebed5b40d67ab6f"
+id = "253f1f7b94d84900aebed5b40d67ab6f"
 
 [vars]
 ALLOWED_ORIGIN = "https://devu2307.github.io,https://organicmaster.in,https://www.organicmaster.in"
