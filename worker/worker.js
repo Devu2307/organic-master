@@ -122,16 +122,43 @@ Return concise, constructive feedback and a correct board-style route. Never inv
           { role: "system", content: system + "\nReturn ONLY a valid JSON object with keys score, status, feedback, model_answer, accepted_method. score must be 0, 1, or 2; status must be correct, partial, incorrect, or review; accepted_method must be true or false." },
           { role: "user", content: JSON.stringify(userPrompt) }
         ],
-        max_tokens: 450,
+        chat_template_kwargs: { enable_thinking: false },
+        max_tokens: 650,
         temperature: 0.1
       });
-      let raw = data.response || data.choices?.[0]?.message?.content || "";
-      if (typeof raw !== "string" || !raw.trim()) return reply({ error: "The AI returned an empty evaluation. Please retry." }, 502);
-      raw = raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "");
-      const firstBrace = raw.indexOf("{"), lastBrace = raw.lastIndexOf("}");
-      if (firstBrace >= 0 && lastBrace > firstBrace) raw = raw.slice(firstBrace, lastBrace + 1);
+
+      function extractText(value, depth = 0) {
+        if (typeof value === "string") return value;
+        if (!value || typeof value !== "object" || depth > 5) return "";
+        if (Array.isArray(value)) return value.map(item => extractText(item, depth + 1)).filter(Boolean).join("\\n");
+        for (const key of ["response", "output_text", "generated_text", "text"]) {
+          if (typeof value[key] === "string" && value[key].trim()) return value[key];
+        }
+        const message = value.choices?.[0]?.message;
+        if (typeof message?.content === "string" && message.content.trim()) return message.content;
+        if (Array.isArray(message?.content)) {
+          const joined = message.content.map(part => typeof part === "string" ? part : part?.text || "").filter(Boolean).join("\\n");
+          if (joined) return joined;
+        }
+        for (const key of ["result", "output", "content", "message", "choices"]) {
+          const found = extractText(value[key], depth + 1);
+          if (found) return found;
+        }
+        return "";
+      }
+
+      let raw = extractText(data);
       let result;
-      try { result = JSON.parse(raw); } catch { return reply({ error: "The AI response could not be read. Please retry." }, 502); }
+      if (data && typeof data === "object" && Number.isInteger(Number(data.score)) &&
+          ["correct", "partial", "incorrect", "review"].includes(data.status)) {
+        result = data;
+      } else {
+        if (!raw.trim()) return reply({ error: "The AI model returned no readable text. Please retry; if it repeats, contact support." }, 502);
+        raw = raw.trim().replace(/^\x60\x60\x60(?:json)?\\s*/i, "").replace(/\\s*\x60\x60\x60$/, "");
+        const firstBrace = raw.indexOf("{"), lastBrace = raw.lastIndexOf("}");
+        if (firstBrace >= 0 && lastBrace > firstBrace) raw = raw.slice(firstBrace, lastBrace + 1);
+        try { result = JSON.parse(raw); } catch { return reply({ error: "The AI response was not valid JSON. Please retry." }, 502); }
+      }
       result.score = Number(result.score);
       if (![0, 1, 2].includes(result.score) || !["correct", "partial", "incorrect", "review"].includes(result.status)) {
         return reply({ error: "The AI returned an invalid marking result. Please retry." }, 502);
