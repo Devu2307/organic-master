@@ -8,3 +8,6 @@ id = "REPLACE_WITH_YOUR_CLOUDFLARE_KV_NAMESPACE_ID"
 
 [vars]
 ALLOWED_ORIGIN = "https://devu2307.github.io"
+
+[ai]
+binding = "AI"
