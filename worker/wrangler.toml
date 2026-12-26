@@ -1,0 +1,10 @@
+name = "organic-master-ai"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+
+[[kv_namespaces]]
+binding = "USAGE_KV"
+id = "REPLACE_WITH_YOUR_CLOUDFLARE_KV_NAMESPACE_ID"
+
+[vars]
+ALLOWED_ORIGIN = "https://devu2307.github.io"
